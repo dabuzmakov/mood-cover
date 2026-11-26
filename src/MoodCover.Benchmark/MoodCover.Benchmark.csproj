@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\MoodCover.Core\MoodCover.Core.csproj" />
+  </ItemGroup>
+
 </Project>

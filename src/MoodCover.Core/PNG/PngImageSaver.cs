@@ -6,16 +6,16 @@ namespace MoodCover.Core.Render;
 
 public class PngImageSaver
 {
-    public async Task SaveAsync(PixelAccumulator[,] buffer, string path, double gamma = 1.0)
+    public async Task SaveAsync(PixelAccumulator[,] buffer, string imagePath, double gamma = 1.0)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
 
-        var fullPath = Path.GetFullPath(path);
+        var fullPath = Path.GetFullPath(imagePath);
 
         if (!string.Equals(Path.GetExtension(fullPath), ".png", StringComparison.OrdinalIgnoreCase))
         {
             throw new ArgumentException(
-                "Путь к выходному файлу должен иметь расширение .png.", nameof(path));
+                "Путь к выходному файлу должен иметь расширение .png.", nameof(imagePath));
         }
 
         if (!double.IsFinite(gamma) || gamma <= 0)
