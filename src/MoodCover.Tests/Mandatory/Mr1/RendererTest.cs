@@ -14,7 +14,7 @@ namespace MoodCover.Tests.Mandatory.Mr1;
 /// </summary>
 public class RendererTest
 {
-    private static readonly AppComposer _app = new AppComposer();
+    private static readonly MoodCoverApplication _app = new MoodCoverApplication();
 
     private static readonly FractalFlameOptions _testOptions = new(
         VariationSelectonRules:

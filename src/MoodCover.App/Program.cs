@@ -1,33 +1,87 @@
+using Microsoft.Extensions.DependencyInjection;
 using MoodCover.App;
-using MoodCover.Core.Options;
+using MoodCover.App.CLI;
+using MoodCover.Core.Fractal_Flame;
+using MoodCover.Core.Fractal_Flame.Palettes;
+using MoodCover.Core.Fractal_Flame.Variations;
+using MoodCover.Core.Registry;
+using MoodCover.Core.Render;
+using MoodCover.Core.Variations;
 
 public class Program
 {
-    public static async Task Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
-        var app = new AppComposer();
+        var services = new ServiceCollection();
 
-        var options = new FractalFlameOptions(
-            VariationSelectonRules:
-            [
-                (app.Variations.Get("disk"), 4.0),
-                (app.Variations.Get("swirl"), 2.0),
-                (app.Variations.Get("linear"), 1.0)
-            ],
-            AffineParams:
-            [
-                new(0.60, -0.25, -1.00,  0.25, 0.60, -0.33),
-                new(0.60,  0.25,  1.00, -0.25, 0.60,  0.33),
-                new(0.56,  0.00,  0.00,  0.00, 0.56,  0.58)
-            ],
-            Palette: app.Palettes.Get("rainbow"),
-            Iterations: 100_000_000,
-            Threads: 8,
-            Height: 1080,
-            Width: 1920,
-            Seed: 1);
+        //Вариации
+        services.AddSingleton<IVariation, LinearVariation>();
+        services.AddSingleton<IVariation, SinusoidalVariation>();
+        services.AddSingleton<IVariation, SphericalVariation>();
+        services.AddSingleton<IVariation, SwirlVariation>();
+        services.AddSingleton<IVariation, HorseshoeVariation>();
+        services.AddSingleton<IVariation, PolarVariation>();
+        services.AddSingleton<IVariation, HeartVariation>();
+        services.AddSingleton<IVariation, DiskVariation>();
 
-        var buffer = await app.Renderer.AccumulateHitsAsync(options);
-        await app.Saver.SaveAsync(buffer, "image.png");
+        //Палитры
+        services.AddSingleton<IPalette>(
+            new GradientPalette("warm",
+                new Color(190, 35, 20),
+                new Color(255, 120, 25),
+                new Color(255, 225, 130)));
+
+        services.AddSingleton<IPalette>(
+            new GradientPalette("cold",
+                new Color(20, 35, 110),
+                new Color(100, 225, 255)));
+
+        services.AddSingleton<IPalette>(
+            new GradientPalette("neon",
+                new Color(255, 0, 160),
+                new Color(90, 30, 255),
+                new Color(0, 245, 255),
+                new Color(170, 255, 0)));
+
+        services.AddSingleton<IPalette>(
+            new GradientPalette("pastel",
+                new Color(255, 182, 193),
+                new Color(210, 190, 255),
+                new Color(170, 230, 210)));
+
+        services.AddSingleton<IPalette>(
+            new GradientPalette("mono",
+                new Color(60, 60, 60),
+                new Color(255, 255, 255)));
+
+        services.AddSingleton<IPalette>(
+            new GradientPalette("rainbow",
+                new Color(255, 0, 0),
+                new Color(255, 127, 0),
+                new Color(255, 255, 0),
+                new Color(0, 200, 0),
+                new Color(0, 170, 255),
+                new Color(45, 45, 255),
+                new Color(148, 0, 211)));
+
+        //Реестры
+        services.AddSingleton(sp => new NamedRegistry<IVariation>(
+            sp.GetServices<IVariation>(),
+            v => v.Name));
+
+        services.AddSingleton(sp => new NamedRegistry<IPalette>(
+            sp.GetServices<IPalette>(),
+            p => p.Name));
+
+        services.AddSingleton<FractalFlameRenderer>();
+        services.AddSingleton<PngImageSaver>();
+
+        services.AddSingleton<MoodCoverApplication>();
+        services.AddSingleton<CliRunner>();
+
+        using var provider = services.BuildServiceProvider();
+        var ui = provider.GetRequiredService<CliRunner>();
+
+        return await ui.RunAsync(args);
     }
 }
