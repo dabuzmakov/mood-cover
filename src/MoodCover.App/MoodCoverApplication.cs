@@ -1,27 +1,40 @@
-﻿using MoodCover.Core.Fractal_Flame;
-using MoodCover.Core.Fractal_Flame.Palettes;
-using MoodCover.Core.Fractal_Flame.Variations;
-using MoodCover.Core.Registry;
+﻿using MoodCover.Benchmark;
+using MoodCover.Core.Fractal_Flame;
+using MoodCover.Core.Options;
 using MoodCover.Core.Render;
 
 namespace MoodCover.App;
 
 public class MoodCoverApplication
 {
-    public NamedRegistry<IVariation> Variations { get; }
-    public NamedRegistry<IPalette> Palettes { get; }
-    public FractalFlameRenderer Renderer { get; }
-    public PngImageSaver Saver { get; }
+    private readonly FractalFlameRenderer _renderer;
+    private readonly BenchmarkRunner _benchmark;
+    private readonly PngImageSaver _imageSaver;
+    private readonly MarkdownReportBuilder _reportBuilder;
 
     public MoodCoverApplication(
-        NamedRegistry<IVariation> variations,
-        NamedRegistry<IPalette> palettes,
         FractalFlameRenderer renderer,
-        PngImageSaver saver)
+        BenchmarkRunner benchmark,
+        PngImageSaver saver,
+        MarkdownReportBuilder reportBuilder)
     {
-        Variations = variations;
-        Palettes = palettes;
-        Renderer = renderer;
-        Saver = saver;
+        _renderer = renderer;
+        _benchmark = benchmark;
+        _imageSaver = saver;
+        _reportBuilder = reportBuilder;
+    }
+
+    public async Task RenderAsync(FractalFlameOptions renderOptions, string imagePath)
+    {
+        var buffer = await _renderer.AccumulateHitsAsync(renderOptions);
+
+        await _imageSaver.SaveAsync(buffer, imagePath);
+    }
+
+    public async Task BenchmarkAsync(BenchmarkOptions benchmarkOptions, string reportPath)
+    {
+        var result = await _benchmark.MeasureAsync(benchmarkOptions);
+
+        await _reportBuilder.SaveAsync(result, reportPath);
     }
 }

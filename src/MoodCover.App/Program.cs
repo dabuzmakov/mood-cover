@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MoodCover.App;
 using MoodCover.App.CLI;
+using MoodCover.Benchmark;
 using MoodCover.Core.Fractal_Flame;
 using MoodCover.Core.Fractal_Flame.Palettes;
 using MoodCover.Core.Fractal_Flame.Variations;
@@ -75,6 +76,9 @@ public class Program
 
         services.AddSingleton<FractalFlameRenderer>();
         services.AddSingleton<PngImageSaver>();
+
+        services.AddSingleton<BenchmarkRunner>();
+        services.AddSingleton<MarkdownReportBuilder>();
 
         services.AddSingleton<MoodCoverApplication>();
         services.AddSingleton<CliRunner>();
