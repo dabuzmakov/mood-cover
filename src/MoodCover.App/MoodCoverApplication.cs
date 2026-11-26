@@ -1,6 +1,5 @@
 ﻿using MoodCover.Benchmark;
 using MoodCover.Core.Fractal_Flame;
-using MoodCover.Core.Options;
 using MoodCover.Core.Render;
 
 namespace MoodCover.App;
@@ -24,17 +23,17 @@ public class MoodCoverApplication
         _reportBuilder = reportBuilder;
     }
 
-    public async Task RenderAsync(FractalFlameOptions renderOptions, string imagePath)
+    public async Task RenderAsync(RenderRequest request)
     {
-        var buffer = await _renderer.AccumulateHitsAsync(renderOptions);
+        var buffer = await _renderer.AccumulateHitsAsync(request.Options);
 
-        await _imageSaver.SaveAsync(buffer, imagePath);
+        await _imageSaver.SaveAsync(buffer, request.Path);
     }
 
-    public async Task BenchmarkAsync(BenchmarkOptions benchmarkOptions, string reportPath)
+    public async Task BenchmarkAsync(BenchmarkRequest request)
     {
-        var result = await _benchmark.MeasureAsync(benchmarkOptions);
+        var result = await _benchmark.MeasureAsync(request.Options);
 
-        await _reportBuilder.SaveAsync(result, reportPath);
+        await _reportBuilder.SaveAsync(result, request.Path);
     }
 }
