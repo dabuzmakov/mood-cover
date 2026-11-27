@@ -1,5 +1,5 @@
 ﻿using MoodCover.Core.Options;
 
-namespace MoodCover.App;
+namespace MoodCover.App.App;
 
 public record RenderRequest(FractalFlameOptions Options, string Path);

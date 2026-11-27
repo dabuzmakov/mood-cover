@@ -1,4 +1,4 @@
-﻿namespace MoodCover.Core.Registry;
+﻿namespace MoodCover.App.App;
 
 public class NamedRegistry<T>
 {

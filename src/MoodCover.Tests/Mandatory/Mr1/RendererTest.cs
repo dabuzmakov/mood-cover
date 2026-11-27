@@ -1,5 +1,5 @@
 using FluentAssertions;
-using MoodCover.App;
+using MoodCover.App.App;
 using MoodCover.Core.Fractal_Flame;
 using MoodCover.Core.Options;
 

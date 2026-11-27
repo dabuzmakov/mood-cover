@@ -1,4 +1,6 @@
-﻿namespace MoodCover.App.UI;
+﻿using MoodCover.App.App;
+
+namespace MoodCover.App.UI;
 
 public class SettingsResolver
 {

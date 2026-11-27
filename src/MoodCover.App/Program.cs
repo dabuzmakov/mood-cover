@@ -1,5 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-using MoodCover.App;
+using MoodCover.App.App;
 using MoodCover.App.CLI;
 using MoodCover.Benchmark;
 using MoodCover.Core.Fractal_Flame;

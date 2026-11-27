@@ -2,7 +2,7 @@
 using MoodCover.Core.Fractal_Flame;
 using MoodCover.Core.Render;
 
-namespace MoodCover.App;
+namespace MoodCover.App.App;
 
 public class MoodCoverApplication
 {
