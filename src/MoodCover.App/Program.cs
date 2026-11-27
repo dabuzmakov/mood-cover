@@ -3,6 +3,7 @@ using MoodCover.App.App;
 using MoodCover.App.CLI;
 using MoodCover.App.UI;
 using MoodCover.App.UI.Commands;
+using MoodCover.App.UI.Settings;
 using MoodCover.Benchmark;
 using MoodCover.Core.Fractal_Flame;
 using MoodCover.Core.Fractal_Flame.Palettes;
@@ -177,6 +178,10 @@ public class Program
         services.AddSingleton<MarkdownReportBuilder>();
 
         services.AddSingleton<MoodCoverApplication>();
+
+        services.AddSingleton<JsonSettingsReader>();
+        services.AddSingleton<SettingsValidator>();
+
         services.AddSingleton<SettingsResolver>();
 
         services.AddSingleton<RenderCommand>();

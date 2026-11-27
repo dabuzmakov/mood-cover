@@ -1,7 +1,9 @@
 ﻿using MoodCover.App.App;
+using MoodCover.App.UI.Settings;
+using MoodCover.Benchmark;
 using MoodCover.Core.Fractal_Flame.Palettes;
 using MoodCover.Core.Fractal_Flame.Variations;
-using System.ComponentModel.DataAnnotations;
+using MoodCover.Core.Options;
 
 namespace MoodCover.App.UI;
 
@@ -39,7 +41,11 @@ public class SettingsResolver
         string? configPath,
         RenderSettings settingsFromCli)
     {
-        throw new NotImplementedException();
+        var settings = await GetCumulativeSettingsAsync(configPath, settingsFromCli);
+        _validator.ValidateRenderSettings(settings);
+
+        var options = CreateRenderOptions(settings);
+        return new RenderRequest(options, Path.GetFullPath(settings.Output!));
     }
 
     public async Task<BenchmarkRequest> ResolveBenchmarkAsync(
@@ -48,6 +54,67 @@ public class SettingsResolver
         int[] threadCounts,
         string reportPath)
     {
-        throw new NotImplementedException();
+        var counts = threadCounts.ToArray();
+        var settings = await GetCumulativeSettingsAsync(configPath,settingsFromCli);
+        _validator.ValidateBenchmarkSettings(settings, counts, reportPath);
+
+        var renderOptions = CreateRenderOptions(settings);
+
+        var options = new BenchmarkOptions(
+            RenderOptions: renderOptions,
+            ThreadCounts: counts);
+
+        return new BenchmarkRequest(options, Path.GetFullPath(reportPath));
+    }
+
+    private async Task<RenderSettings> GetCumulativeSettingsAsync(
+       string? configPath,
+       RenderSettings settingsFromCli)
+    {
+        ArgumentNullException.ThrowIfNull(settingsFromCli);
+
+        var settingsFromJson = configPath is null
+            ? new RenderSettings()
+            : await _configReader.ReadAsync(configPath);
+
+        var settings = new RenderSettings();
+
+        settings = ApplySettingsLayer(settings, Defaults);
+        settings = ApplySettingsLayer(settings, settingsFromJson);
+        settings = ApplySettingsLayer(settings, settingsFromCli);
+
+        return settings;
+    }
+
+    private RenderSettings ApplySettingsLayer(
+        RenderSettings current,
+        RenderSettings layer)
+    {
+        if (layer.Preset is not null)
+        {
+            var preset = _presets.Get(layer.Preset);
+            current = current.Apply(preset.ToSettings());
+        }
+
+        return current.Apply(layer);
+    }
+
+    private FractalFlameOptions CreateRenderOptions(RenderSettings settings)
+    {
+        var rules = settings.Functions!
+            .Select(function => (
+                Variation: _variations.Get(function.Name),
+                Weight: function.Weight))
+            .ToArray();
+
+        return new FractalFlameOptions(
+            VariationSelectonRules: rules,
+            AffineParams: settings.AffineParams!.ToArray(),
+            Palette: _palettes.Get(settings.Palette!),
+            Iterations: settings.Iterations!.Value,
+            Threads: settings.Threads!.Value,
+            Height: settings.Height!.Value,
+            Width: settings.Width!.Value,
+            Seed: settings.Seed!.Value);
     }
 }
