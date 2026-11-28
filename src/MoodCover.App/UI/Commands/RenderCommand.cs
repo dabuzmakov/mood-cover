@@ -55,6 +55,11 @@ public class RenderCommand : CommandFactory<RootCommand>
             Description = "Высота изображения в пикселях",
             Recursive = true
         },
+        new Option<double?>("--gamma")
+        {
+            Description = "Гамма-коррекция",
+            Recursive = true
+        },
         new Option<int?>("--iterations")
         {
             Description = "Количество итераций генерации",

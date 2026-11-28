@@ -6,7 +6,7 @@ namespace MoodCover.Core.Render;
 
 public class PngImageSaver
 {
-    public async Task SaveAsync(PixelAccumulator[,] buffer, string imagePath, double gamma = 1.0)
+    public async Task SaveAsync(PixelAccumulator[,] buffer, string imagePath, double gamma)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
 

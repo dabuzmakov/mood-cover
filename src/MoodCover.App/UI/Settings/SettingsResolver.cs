@@ -13,6 +13,7 @@ public class SettingsResolver
     {
         Preset = "chill",
         Seed = Random.Shared.Next(),
+        Gamma = 1.0,
         Threads = 1,
         Output = "result.png"
     };
@@ -110,6 +111,7 @@ public class SettingsResolver
             VariationSelectonRules: rules,
             AffineParams: settings.AffineParams!.ToArray(),
             Palette: _palettes.Get(settings.Palette!),
+            Gamma: settings.Gamma!.Value,
             Iterations: settings.Iterations!.Value,
             Threads: settings.Threads!.Value,
             Height: settings.Height!.Value,

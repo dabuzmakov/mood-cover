@@ -10,6 +10,8 @@ public record RenderSettings
     public int? Seed { get; init; }
     public int? Threads { get; init; }
 
+    public double? Gamma { get; init; }
+
     public string? Output { get; init; }
     public string? Preset { get; init; }
     public string? Palette { get; init; }
@@ -23,6 +25,7 @@ public record RenderSettings
         {
             Width = next.Width ?? Width,
             Height = next.Height ?? Height,
+            Gamma = next.Gamma ?? Gamma,
             Iterations = next.Iterations ?? Iterations,
             Seed = next.Seed ?? Seed,
             Threads = next.Threads ?? Threads,

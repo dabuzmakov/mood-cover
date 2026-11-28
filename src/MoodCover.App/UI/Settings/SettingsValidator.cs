@@ -58,8 +58,19 @@ public class SettingsValidator
         _presets.Get(settings.Preset!);
         _palettes.Get(settings.Palette!);
 
+        ValidateGamma(settings.Gamma);
         ValidateFunctions(settings);
         ValidateAffineParams(settings);
+    }
+    private static void ValidateGamma(double? gamma)
+    {
+        if (gamma is not double value ||
+            !double.IsFinite(value) ||
+            value <= 0)
+        {
+            throw new ArgumentException(
+                "gamma: значение должно быть конечным числом больше нуля.");
+        }
     }
 
     private void ValidateFunctions(RenderSettings settings)

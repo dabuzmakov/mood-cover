@@ -27,7 +27,7 @@ public class MoodCoverApplication
     {
         var buffer = await _renderer.AccumulateHitsAsync(request.Options);
 
-        await _imageSaver.SaveAsync(buffer, request.Path);
+        await _imageSaver.SaveAsync(buffer, request.Path, request.Options.Gamma);
     }
 
     public async Task BenchmarkAsync(BenchmarkRequest request)

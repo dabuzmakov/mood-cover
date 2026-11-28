@@ -23,6 +23,7 @@ public static class ParseResultExtensions
         {
             Width = result.GetValue<int?>("--width"),
             Height = result.GetValue<int?>("--height"),
+            Gamma = result.GetValue<double?>("--gamma"),
             Iterations = result.GetValue<int?>("--iterations"),
             Seed = result.GetValue<int?>("--seed"),
             Preset = result.GetValue<string?>("--preset"),
