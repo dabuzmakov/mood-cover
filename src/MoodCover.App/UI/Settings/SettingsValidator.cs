@@ -55,8 +55,8 @@ public class SettingsValidator
         ValidatePositive(settings.Height, "height");
         ValidatePositive(settings.Iterations, "iterations");
 
-        _presets.Get(settings.Preset);
-        _palettes.Get(settings.Palette);
+        _presets.Get(settings.Preset!);
+        _palettes.Get(settings.Palette!);
 
         ValidateFunctions(settings);
         ValidateAffineParams(settings);

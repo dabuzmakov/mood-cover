@@ -67,6 +67,63 @@ public class Program
                 new Color(45, 45, 255),
                 new Color(148, 0, 211)));
 
+        services.AddSingleton<IPalette>(
+            new GradientPalette("agressive",
+                new Color(28, 0, 8),
+                new Color(110, 0, 20),
+                new Color(235, 15, 30),
+                new Color(255, 85, 10),
+                new Color(255, 205, 75),
+                new Color(255, 245, 225)));
+
+        services.AddSingleton<IPalette>(
+            new GradientPalette("aurora",
+                new Color(18, 16, 66),
+                new Color(72, 40, 180),
+                new Color(0, 170, 180),
+                new Color(120, 255, 196),
+                new Color(230, 255, 230)));
+
+        services.AddSingleton<IPalette>(
+            new GradientPalette("ember",
+                new Color(45, 10, 45),
+                new Color(130, 25, 85),
+                new Color(230, 65, 55),
+                new Color(255, 170, 75),
+                new Color(255, 235, 170)));
+
+        services.AddSingleton<IPalette>(
+            new GradientPalette("glacier",
+                new Color(10, 30, 75),
+                new Color(20, 100, 165),
+                new Color(25, 210, 220),
+                new Color(170, 245, 250),
+                new Color(245, 255, 255)));
+
+        services.AddSingleton<IPalette>(
+            new GradientPalette("orchid",
+                new Color(35, 10, 65),
+                new Color(110, 30, 145),
+                new Color(220, 80, 190),
+                new Color(255, 160, 205),
+                new Color(255, 235, 240)));
+
+        services.AddSingleton<IPalette>(
+            new GradientPalette("biolume",
+                new Color(3, 25, 30),
+                new Color(0, 100, 115),
+                new Color(0, 205, 145),
+                new Color(155, 245, 70),
+                new Color(245, 255, 190)));
+
+        services.AddSingleton<IPalette>(
+            new GradientPalette("solar",
+                new Color(60, 20, 5),
+                new Color(175, 75, 10),
+                new Color(245, 170, 35),
+                new Color(255, 230, 115),
+                new Color(255, 250, 215)));
+
         // Пресеты
         services.AddSingleton(new RenderPreset(
             Name: "chill",
@@ -74,7 +131,7 @@ public class Program
             {
                 Width = 1920,
                 Height = 1080,
-                Iterations = 100000,
+                Iterations = 1_000_000,
                 Palette = "warm",
                 Functions =
                 [
@@ -119,7 +176,7 @@ public class Program
             {
                 Width = 1600,
                 Height = 900,
-                Iterations = 500_000,
+                Iterations = 1_000_000,
                 Palette = "cold",
                 Functions =
                 [
@@ -140,7 +197,7 @@ public class Program
             {
                 Width = 1920,
                 Height = 1080,
-                Iterations = 2_000_000,
+                Iterations = 1_000_000,
                 Palette = "neon",
                 Functions =
                 [
