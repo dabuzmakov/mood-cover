@@ -32,6 +32,7 @@ public class RenderCommand : CommandFactory<RootCommand>
 
         var request = await _resolver.ResolveRenderAsync(
             result.GetValue<string?>("--config"),
+            result.GetValue<int?>("--batch"),
             settings);
 
         await _app.RenderAsync(request);
@@ -72,23 +73,27 @@ public class RenderCommand : CommandFactory<RootCommand>
         },
         new Option<string?>("--preset")
         {
-            Description = "Пресет настроения: chill, energy, focus, party",
+            Description = "Пресет настроения: chill, energy, focus, party...",
             Recursive = true
         },
         new Option<string?>("--palette")
         {
-            Description = "Цветовая палитра: warm, cold, neon, pastel, mono, rainbow",
+            Description = "Цветовая палитра: warm, cold, neon, pastel, mono, rainbow...",
             Recursive = true
         },
         new Option<string?>("--functions")
         {
-            Description = "Трансформации с весами: swirl:1.0,horseshoe:0.8",
+            Description = "Трансформации с весами: swirl:1.0,horseshoe:0.8...",
             Recursive = true
         },
         new Option<string?>("--affine-params")
         {
             Description = "Аффинные преобразования: a,b,c,d,e,f;...",
             Recursive = true
+        },
+        new Option<int?>("--batch")
+        {
+            Description = "Количество изображений batch генерации"
         },
         new Option<int?>("--threads")
         {

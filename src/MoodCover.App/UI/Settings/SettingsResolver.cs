@@ -40,13 +40,18 @@ public class SettingsResolver
 
     public async Task<RenderRequest> ResolveRenderAsync(
         string? configPath,
+        int? batchCount,
         RenderSettings settingsFromCli)
     {
         var settings = await GetCumulativeSettingsAsync(configPath, settingsFromCli);
         _validator.ValidateRenderSettings(settings);
 
+        if (batchCount is not null && batchCount.Value < 1)
+            throw new ArgumentException(
+                "batch: количество изображений batch генерации должно быть положительно.");
+
         var options = CreateRenderOptions(settings);
-        return new RenderRequest(options, Path.GetFullPath(settings.Output!));
+        return new RenderRequest(options, Path.GetFullPath(settings.Output!), batchCount ?? 1);
     }
 
     public async Task<BenchmarkRequest> ResolveBenchmarkAsync(

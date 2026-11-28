@@ -25,9 +25,24 @@ public class MoodCoverApplication
 
     public async Task RenderAsync(RenderRequest request)
     {
-        var buffer = await _renderer.AccumulateHitsAsync(request.Options);
+        if (request.BatchCount == 1)
+        {
+            await RenderInnerAsync(request);
+            return;
+        }
 
-        await _imageSaver.SaveAsync(buffer, request.Path, request.Options.Gamma);
+        for (var i = 0; i < request.BatchCount; i++)
+        {
+            var innerRequest = request with
+            {
+                Options = request.Options with { Seed = unchecked(request.Options.Seed + i) },
+                Path = Path.Combine(
+                    Path.GetDirectoryName(request.Path)!,
+                    $"{i + 1:D3}-{Path.GetFileName(request.Path)}")
+            };
+
+            await RenderInnerAsync(innerRequest);
+        }
     }
 
     public async Task BenchmarkAsync(BenchmarkRequest request)
@@ -35,5 +50,12 @@ public class MoodCoverApplication
         var result = await _benchmark.MeasureAsync(request.Options);
 
         await _reportBuilder.SaveAsync(result, request.Path);
+    }
+
+    private async Task RenderInnerAsync(RenderRequest request)
+    {
+        var buffer = await _renderer.AccumulateHitsAsync(request.Options);
+
+        await _imageSaver.SaveAsync(buffer, request.Path, request.Options.Gamma);
     }
 }
