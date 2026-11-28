@@ -55,7 +55,7 @@ public class SettingsResolver
         string reportPath)
     {
         var counts = threadCounts.ToArray();
-        var settings = await GetCumulativeSettingsAsync(configPath,settingsFromCli);
+        var settings = await GetCumulativeSettingsAsync(configPath, settingsFromCli);
         _validator.ValidateBenchmarkSettings(settings, counts, reportPath);
 
         var renderOptions = CreateRenderOptions(settings);
@@ -102,9 +102,8 @@ public class SettingsResolver
     private FractalFlameOptions CreateRenderOptions(RenderSettings settings)
     {
         var rules = settings.Functions!
-            .Select(function => (
-                Variation: _variations.Get(function.Name),
-                Weight: function.Weight))
+            .Where(function => function.Weight > 0)
+            .Select(function => (_variations.Get(function.Name), function.Weight))
             .ToArray();
 
         return new FractalFlameOptions(
