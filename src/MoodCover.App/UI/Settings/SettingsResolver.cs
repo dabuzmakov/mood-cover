@@ -1,4 +1,5 @@
 ﻿using MoodCover.App.App;
+using MoodCover.App.App.Exceptions;
 using MoodCover.App.UI.Settings;
 using MoodCover.Benchmark;
 using MoodCover.Core.Fractal_Flame.Palettes;
@@ -44,11 +45,7 @@ public class SettingsResolver
         RenderSettings settingsFromCli)
     {
         var settings = await GetCumulativeSettingsAsync(configPath, settingsFromCli);
-        _validator.ValidateRenderSettings(settings);
-
-        if (batchCount is not null && batchCount.Value < 1)
-            throw new ArgumentException(
-                "batch: количество изображений batch генерации должно быть положительно.");
+        _validator.ValidateRenderSettings(settings, batchCount);
 
         var options = CreateRenderOptions(settings);
         return new RenderRequest(options, Path.GetFullPath(settings.Output!), batchCount ?? 1);
@@ -98,7 +95,12 @@ public class SettingsResolver
     {
         if (layer.Preset is not null)
         {
-            var preset = _presets.Get(layer.Preset);
+            if (!_presets.TryGet(layer.Preset, out var preset))
+            {
+                throw new UserInputException(
+                    $"preset: неизвестный пресет {layer.Preset}.");
+            }
+
             current = current.Apply(preset.ToSettings());
         }
 

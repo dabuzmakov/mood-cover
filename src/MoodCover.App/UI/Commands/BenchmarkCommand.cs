@@ -1,4 +1,5 @@
 ﻿using MoodCover.App.App;
+using MoodCover.App.App.Exceptions;
 using MoodCover.App.Extensions;
 using System.CommandLine;
 
@@ -27,7 +28,7 @@ public class BenchmarkCommand : CommandFactory<Command>
         var threadsText = result.GetValue<string>("--threads");
 
         if (!threadsText.TryParseThreadCounts(out var threadCounts))
-            throw new ArgumentException("Некорректный формат --threads.");
+            throw new UserInputException("--threads: ожидается формат 1,2,3,4...");
 
         var request = await _resolver.ResolveBenchmarkAsync(
             result.GetValue<string?>("--config"),

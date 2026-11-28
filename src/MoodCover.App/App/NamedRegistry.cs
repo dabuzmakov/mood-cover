@@ -1,4 +1,6 @@
-﻿namespace MoodCover.App.App;
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace MoodCover.App.App;
 
 public class NamedRegistry<T>
 {
@@ -17,5 +19,10 @@ public class NamedRegistry<T>
         }
 
         throw new ArgumentException($"Неизвестное имя: {name} для {typeof(T).Name}", nameof(name));
+    }
+
+    public bool TryGet(string name, [MaybeNullWhen(false)] out T item)
+    {
+        return _items.TryGetValue(name, out item);
     }
 }

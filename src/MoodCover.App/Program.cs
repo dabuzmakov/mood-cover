@@ -10,11 +10,15 @@ using MoodCover.Core.Fractal_Flame.Palettes;
 using MoodCover.Core.Fractal_Flame.Variations;
 using MoodCover.Core.Render;
 using MoodCover.Core.Variations;
+using System.Text;
 
 public class Program
 {
     public static async Task<int> Main(string[] args)
     {
+        Console.OutputEncoding = Encoding.UTF8;
+        Console.InputEncoding = Encoding.UTF8;
+
         var services = new ServiceCollection();
 
         //Вариации

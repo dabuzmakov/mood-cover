@@ -13,12 +13,12 @@ public class CliRunner
         _benchmarkCommand = benchmarkCommand;
     }
 
-    public Task<int> RunAsync(string[] args)
+    public async Task<int> RunAsync(string[] args)
     {
         var root = _renderCommand.Create();
         var benchmark = _benchmarkCommand.Create();
 
         root.Subcommands.Add(benchmark);
-        return root.Parse(args).InvokeAsync();
+        return await root.Parse(args).InvokeAsync();
     }
 }

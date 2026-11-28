@@ -1,4 +1,5 @@
 ﻿using MoodCover.App.App;
+using MoodCover.App.App.Exceptions;
 using MoodCover.Core.Fractal_Flame.Palettes;
 using MoodCover.Core.Fractal_Flame.Variations;
 
@@ -20,10 +21,13 @@ public class SettingsValidator
         _presets = presets;
     }
 
-    public void ValidateRenderSettings(RenderSettings settings)
+    public void ValidateRenderSettings(RenderSettings settings, int? batchCount)
     {
-        ValidateCommonSettings(settings);
+        if (batchCount is not null && batchCount.Value < 1)
+            throw new UserInputException(
+                "batch: количество изображений batch генерации должно быть положительно.");
 
+        ValidateCommonSettings(settings);
         ValidatePositive(settings.Threads, "threads");
         ValidateOutputPath(settings.Output, ".png");
     }
@@ -38,7 +42,7 @@ public class SettingsValidator
         ArgumentNullException.ThrowIfNull(threadCounts);
 
         if (threadCounts.Count == 0)
-            throw new ArgumentException(
+            throw new UserInputException(
                 "threads: список должен содержать хотя бы одно значение.");
 
         foreach (var count in threadCounts)
@@ -55,8 +59,19 @@ public class SettingsValidator
         ValidatePositive(settings.Height, "height");
         ValidatePositive(settings.Iterations, "iterations");
 
-        _presets.Get(settings.Preset!);
-        _palettes.Get(settings.Palette!);
+        if (string.IsNullOrWhiteSpace(settings.Preset) ||
+            !_presets.TryGet(settings.Preset, out _))
+        {
+            throw new UserInputException(
+                $"preset: неизвестный пресет {settings.Preset}.");
+        }
+
+        if (string.IsNullOrWhiteSpace(settings.Palette) ||
+            !_palettes.TryGet(settings.Palette, out _))
+        {
+            throw new UserInputException(
+                $"palette: неизвестная палитра {settings.Palette}.");
+        }
 
         ValidateGamma(settings.Gamma);
         ValidateFunctions(settings);
@@ -68,7 +83,7 @@ public class SettingsValidator
             !double.IsFinite(value) ||
             value <= 0)
         {
-            throw new ArgumentException(
+            throw new UserInputException(
                 "gamma: значение должно быть конечным числом больше нуля.");
         }
     }
@@ -76,7 +91,7 @@ public class SettingsValidator
     private void ValidateFunctions(RenderSettings settings)
     {
         if (settings.Functions is null || settings.Functions.Count == 0)
-            throw new ArgumentException(
+            throw new UserInputException(
                 "functions: список трансформаций не должен быть пустым.");
 
         var totalWeight = 0.0;
@@ -84,14 +99,18 @@ public class SettingsValidator
         foreach (var function in settings.Functions)
         {
             if (function is null || string.IsNullOrWhiteSpace(function.Name))
-                throw new ArgumentException(
+                throw new UserInputException(
                     "functions: имя трансформации не должно быть пустым.");
 
-            _variations.Get(function.Name);
+            if (!_variations.TryGet(function.Name, out _))
+            {
+                throw new UserInputException(
+                    $"functions: неизвестная трансформация {function.Name} .");
+            }
 
             if (!double.IsFinite(function.Weight) || function.Weight < 0)
             {
-                throw new ArgumentException(
+                throw new UserInputException(
                     $"functions: вес {function.Name} должен быть " +
                     "конечным неотрицательным числом.");
             }
@@ -100,11 +119,11 @@ public class SettingsValidator
         }
 
         if (!double.IsFinite(totalWeight))
-            throw new ArgumentException(
+            throw new UserInputException(
                 "functions: сумма весов слишком велика.");
 
         if (totalWeight <= 0)
-            throw new ArgumentException(
+            throw new UserInputException(
                 "functions: хотя бы один вес должен быть больше нуля.");
     }
 
@@ -112,7 +131,7 @@ public class SettingsValidator
     {
         if (settings.AffineParams is null || settings.AffineParams.Count == 0)
         {
-            throw new ArgumentException(
+            throw new UserInputException(
                 "affineParams: список преобразований не должен быть пустым.");
         }
 
@@ -125,7 +144,7 @@ public class SettingsValidator
                 !double.IsFinite(affine.E) ||
                 !double.IsFinite(affine.F))
             {
-                throw new ArgumentException(
+                throw new UserInputException(
                     "affineParams: все коэффициенты должны быть конечными числами.");
             }
         }
@@ -134,7 +153,7 @@ public class SettingsValidator
     private static void ValidatePositive(int? value, string name)
     {
         if (value is not > 0)
-            throw new ArgumentException(
+            throw new UserInputException(
                 $"{name}: значение должно быть больше нуля.");
     }
 
@@ -142,7 +161,7 @@ public class SettingsValidator
         string? path, string expectedExtension)
     {
         if (string.IsNullOrWhiteSpace(path))
-            throw new ArgumentException("output: путь не задан.");
+            throw new UserInputException("output: путь не задан.");
 
         string fullPath;
 
@@ -155,14 +174,14 @@ public class SettingsValidator
             NotSupportedException or
             PathTooLongException)
         {
-            throw new ArgumentException(
+            throw new UserInputException(
                 "output: некорректный путь.", exception);
         }
 
         if (string.IsNullOrWhiteSpace(
                 Path.GetFileNameWithoutExtension(fullPath)))
         {
-            throw new ArgumentException("output: имя файла не задано.");
+            throw new UserInputException("output: имя файла не задано.");
         }
 
         if (!string.Equals(
@@ -170,7 +189,7 @@ public class SettingsValidator
                 expectedExtension,
                 StringComparison.OrdinalIgnoreCase))
         {
-            throw new ArgumentException(
+            throw new UserInputException(
                 $"output: ожидается расширение {expectedExtension}.");
         }
     }
