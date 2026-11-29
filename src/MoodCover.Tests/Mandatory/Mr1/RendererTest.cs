@@ -1,8 +1,5 @@
 using FluentAssertions;
-using Microsoft.Extensions.DependencyInjection;
-using MoodCover.App.App;
 using MoodCover.Core.Fractal_Flame;
-using MoodCover.Core.Fractal_Flame.Variations;
 using MoodCover.Core.Options;
 using MoodCover.Tests.Support;
 
