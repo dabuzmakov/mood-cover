@@ -1,93 +1,130 @@
-# Homework 4 - Mood Cover
+# MoodCover
 
-Генератор PNG-фонов на основе fractal flame и Chaos Game. Сначала создаётся последовательный рендерер, затем — параллельная версия и benchmark.
+MoodCover — генератор цветных PNG-изображений на C# на основе алгоритма **fractal flame** и идеи **Chaos Game**. Изображение строится из последовательности случайных преобразований точки: попадания в пиксели накапливаются в буфере, а затем преобразуются в цвет и яркость.
 
-## Getting started
+Первый MR по плану проекта включает ядро рендерера и сохранение PNG: входную модель параметров, обработку одной цепочки точек, параллельный запуск независимых цепочек и объединение их буферов. Параметры запуска пока заданы непосредственно в коде.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Структура проекта
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+```text
+MoodCover.slnx
+src/
+├── MoodCover.App/
+│   └── Program.cs                     # регистрация вариаций и палитр, настройки, запуск
+├── MoodCover.Core/
+│   ├── Extensions/
+│   │   └── PixelAccumulatorExtensions.cs # слияние буферов и преобразование в изображение
+│   ├── Fractal Flame/
+│   │   ├── FractalFlameRenderer.cs     # генерация точек и запуск независимых цепочек
+│   │   └── PixelAccumulator.cs        # число попаданий и суммы цветовых каналов
+│   ├── Options/
+│   │   ├── AffineParameters.cs        # коэффициенты аффинного преобразования
+│   │   └── FractalFlameOptions.cs     # параметры рендеринга
+│   ├── Palettes/
+│   │   ├── Color.cs                   # RGB-цвет
+│   │   ├── IPalette.cs                # получение цвета по координате палитры
+│   │   └── GradientPalette.cs         # интерполяция между опорными цветами
+│   ├── PNG/
+│   │   └── PngImageSaver.cs           # проверка пути и сохранение PNG через ImageSharp
+│   ├── Randomness/
+│   │   └── WeightedRandom.cs          # случайный выбор с учётом весов
+│   ├── Registry/
+│   │   └── NamedRegistry.cs           # поиск вариаций и палитр по имени
+│   └── Variations/
+│       ├── IVariation.cs              # контракт преобразования точки
+│       ├── LinearVariation.cs
+│       ├── SinusoidalVariation.cs
+│       ├── SphericalVariation.cs
+│       ├── SwirlVariation.cs
+│       ├── HorseshoeVariation.cs
+│       ├── PolarVariation.cs
+│       ├── HeartVariation.cs
+│       └── DiskVariation.cs
+├── MoodCover.Benchmark/                # заготовка проекта для измерений
+├── MoodCover.Tests/
+│   └── Mandatory/
+│       ├── Mr1/                       # заготовки тестов формул и seed
+│       ├── Mr2/                       # заготовки тестов конфигурации
+│       └── Mr3/                       # заготовки тестов многопоточности
+└── MoodCover.IntegrationTests/
+    ├── Support/
+    │   └── CliRunner.cs               # запуск приложения отдельным процессом
+    ├── SmokeTest.cs                   # базовые проверки запуска приложения
+    └── Mandatory/
+        ├── Mr1/                       # заготовки проверок PNG и воспроизводимости
+        ├── Mr2/                       # заготовки проверок CLI и валидации
+        └── Mr3/                       # заготовки проверок benchmark
+config/
+└── chill.example.json                 # пример конфига для следующего этапа
+.gitlab-ci.yml                         # сборка, форматирование, юнит- и интеграционные тесты
+TASK.md                                # исходное задание
 ```
-cd existing_repo
-git remote add origin https://gitlab.education.tbank.ru/t-academy-2026/dotnet/templates/homework-4-mood-cover.git
-git branch -M master
-git push -uf origin master
+
+`MoodCover.App` собирает компоненты и запускает генерацию. `MoodCover.Core` содержит алгоритм, модели, вариации, палитры и сохранение изображения. Рендерер возвращает буфер накопленных попаданий, поэтому генерация точек отделена от формирования PNG.
+
+## Запуск генерации
+
+Нужен **.NET SDK 10**. Команды выполняются из корня проекта.
+
+```bash
+dotnet run --project src/MoodCover.App
 ```
 
-## Integrate with your tools
+Результат сохраняется в `image.png` в рабочей папке процесса. При запуске этой командой из корня проекта файл появится в корне. Существующий файл перезаписывается.
 
-* [Set up project integrations](https://gitlab.education.tbank.ru/t-academy-2026/dotnet/templates/homework-4-mood-cover/-/settings/integrations)
+## Генерация точек
 
-## Collaborate with your team
+`FractalFlameOptions` передаёт рендереру размеры изображения, число итераций и цепочек, seed, палитру, список аффинных преобразований и вариации с весами.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Для каждой цепочки выбираются начальная точка и начальная цветовая координата. На каждой итерации:
 
-## Test and Deploy
+1. Равновероятно выбирается набор аффинных коэффициентов.
+2. К точке применяется аффинное преобразование:
 
-Use the built-in continuous integration in GitLab.
+   ```text
+   xNew = a * x + b * y + c
+   yNew = d * x + e * y + f
+   ```
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+3. `WeightedRandom<IVariation>` выбирает одну вариацию с вероятностью, пропорциональной её весу, и применяет её к полученной точке.
+4. Цветовая координата обновляется по формуле `0.4 × текущая + 0.6 × координата выбранного аффинного набора`.
+5. Точка переводится в координаты пикселя. Если она попала в границы изображения, в локальный буфер добавляются попадание и RGB-цвет из палитры.
 
-***
+Точки за пределами изображения не записываются в буфер, но продолжают участвовать в цепочке. Масштаб по обеим осям одинаковый и зависит от высоты изображения; начало координат находится в его центре.
 
-# Editing this README
+## Вариации и палитры
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Реализованы восемь вариаций: `linear`, `sinusoidal`, `spherical`, `swirl`, `horseshoe`, `polar`, `heart`, `disk`. Каждая реализует `IVariation` и преобразует пару координат `(x, y)`. В `spherical` и `horseshoe` предусмотрена обработка нулевого радиуса.
 
-## Suggestions for a good README
+`GradientPalette` получает координату от `0` до `1` и линейно интерполирует RGB-цвет между соседними опорными цветами. В приложении зарегистрированы палитры `warm`, `cold`, `neon`, `pastel`, `mono` и `rainbow`.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+`NamedRegistry<T>` находит вариации и палитры по имени без учёта регистра. Для добавления новой вариации достаточно реализовать `IVariation` и зарегистрировать её в приложении.
 
-## Name
-Choose a self-explaining name for your project.
+## Параллельный рендеринг
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+`AccumulateHitsAsync` делит общее число итераций между независимыми цепочками. Остаток распределяется по одной итерации между первыми цепочками. Число цепочек ограничено количеством итераций.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+При одной цепочке вычисление выполняется напрямую. При нескольких каждая запускается через `Task.Run` и использует собственные `Random` и двумерный буфер `PixelAccumulator[,]`. Общей записи в пиксели во время генерации нет. После `Task.WhenAll` буферы последовательно объединяются: складываются числа попаданий и суммы RGB-каналов.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Seed каждой цепочки выводится из общего seed до запуска задач. Цветовые координаты аффинных наборов также создаются заранее и используются только для чтения. При одинаковых параметрах, seed и числе цепочек порядок завершения задач не меняет результат. Изменение числа цепочек меняет последовательности случайных чисел и может изменить изображение.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Каждая цепочка хранит полноразмерный буфер, поэтому расход памяти растёт пропорционально произведению ширины, высоты и числа цепочек. Значение `Threads` задаёт число задач рендеринга; их выполнение планирует пул потоков .NET.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## Формирование PNG
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+`PixelAccumulator` хранит число попаданий и суммы красного, зелёного и синего каналов. При формировании изображения вычисляется средний цвет пикселя, а яркость определяется логарифмом плотности попаданий:
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```text
+brightness = log(1 + hits) / log(1 + maxHits)
+correctedBrightness = brightness ^ (1 / gamma)
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Пиксели без попаданий остаются чёрными. `PngImageSaver` сохраняет изображение через **SixLabors.ImageSharp**, проверяет расширение `.png` и положительное конечное значение `gamma`. По умолчанию `gamma = 1`, то есть дополнительная гамма-коррекция не применяется.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## Сборка и тесты
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+```bash
+dotnet build
+dotnet test src/MoodCover.Tests/MoodCover.Tests.csproj
+dotnet test src/MoodCover.IntegrationTests/MoodCover.IntegrationTests.csproj
+```
