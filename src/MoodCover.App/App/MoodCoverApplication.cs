@@ -1,4 +1,5 @@
-﻿using MoodCover.Benchmark;
+﻿using MoodCover.App.App.Exceptions;
+using MoodCover.Benchmark;
 using MoodCover.Core.Fractal_Flame;
 using MoodCover.Core.Render;
 
@@ -56,6 +57,15 @@ public class MoodCoverApplication
     {
         var buffer = await _renderer.AccumulateHitsAsync(request.Options);
 
-        await _imageSaver.SaveAsync(buffer, request.Path, request.Options.Gamma);
+        try
+        {
+            await _imageSaver.SaveAsync(buffer, request.Path, request.Options.Gamma);
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException)
+        {
+            throw new OperationFailedException(
+                $"Не удалось сохранить изображение {request.Path}.", exception);
+        }
     }
 }

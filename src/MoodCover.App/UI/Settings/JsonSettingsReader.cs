@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using MoodCover.App.App.Exceptions;
 
 namespace MoodCover.App.UI.Settings;
 
@@ -11,14 +12,66 @@ public class JsonSettingsReader
 
     public async Task<RenderSettings> ReadAsync(string? path)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        if (string.IsNullOrWhiteSpace(path))
+            throw new UserInputException("--config: путь к файлу конфигурации не задан.");
 
-        await using var stream = File.OpenRead(path);
+        string fullPath;
 
-        return await JsonSerializer.DeserializeAsync<RenderSettings>(
-            stream,
-            JsonOptions)
-            ?? throw new JsonException(
-                "Конфигурация должна содержать JSON-объект.");
+        try
+        {
+            fullPath = Path.GetFullPath(path);
+        }
+        catch (Exception exception) when (
+            exception is ArgumentException or
+            NotSupportedException or
+            PathTooLongException)
+        {
+            throw new UserInputException(
+                $"--config: некорректный путь {path}.", exception);
+        }
+
+        try
+        {
+            await using var stream = File.OpenRead(fullPath);
+
+            return await JsonSerializer.DeserializeAsync<RenderSettings>(
+                stream,
+                JsonOptions)
+                ?? throw new UserInputException(
+                    $"Файл конфигурации {fullPath} должен содержать JSON-объект");
+        }
+        catch (JsonException exception)
+        {
+            var line = exception.LineNumber is long lineNumber
+                ? $" Строка: {lineNumber + 1}."
+                : string.Empty;
+            var field = string.IsNullOrEmpty(exception.Path)
+                ? string.Empty
+                : $" Поле: {exception.Path}.";
+
+            throw new UserInputException(
+                $"Некорректный JSON в файле конфигурации {fullPath}.{line}{field}",
+                exception);
+        }
+        catch (FileNotFoundException exception)
+        {
+            throw new OperationFailedException(
+                $"Файл конфигурации {fullPath} не найден.", exception);
+        }
+        catch (DirectoryNotFoundException exception)
+        {
+            throw new OperationFailedException(
+                $"Каталог файла конфигурации {fullPath} не найден.", exception);
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            throw new OperationFailedException(
+                $"Нет доступа к файлу конфигурации {fullPath}.", exception);
+        }
+        catch (IOException exception)
+        {
+            throw new OperationFailedException(
+                $"Не удалось прочитать файл конфигурации {fullPath}.", exception);
+        }
     }
 }
