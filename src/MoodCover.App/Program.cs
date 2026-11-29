@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MoodCover.App.App;
 using MoodCover.App.CLI;
+using MoodCover.App.Logging;
 using MoodCover.App.UI;
 using MoodCover.App.UI.Commands;
 using MoodCover.App.UI.Settings;
@@ -20,6 +21,8 @@ public class Program
         Console.InputEncoding = Encoding.UTF8;
 
         var services = new ServiceCollection();
+
+        services.AddSingleton<ILogger, ConsoleLogger>();
 
         //Вариации
         services.AddSingleton<IVariation, LinearVariation>();

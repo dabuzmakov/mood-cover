@@ -1,5 +1,6 @@
 ﻿using MoodCover.App.UI.Commands;
 using MoodCover.App.App.Exceptions;
+using MoodCover.App.Logging;
 using System.CommandLine;
 
 namespace MoodCover.App.CLI;
@@ -8,11 +9,16 @@ public class CliRunner
 {
     private readonly RenderCommand _renderCommand;
     private readonly BenchmarkCommand _benchmarkCommand;
+    private readonly ILogger _logger;
 
-    public CliRunner(RenderCommand renderCommand, BenchmarkCommand benchmarkCommand)
+    public CliRunner(
+        RenderCommand renderCommand,
+        BenchmarkCommand benchmarkCommand,
+        ILogger logger)
     {
         _renderCommand = renderCommand;
         _benchmarkCommand = benchmarkCommand;
+        _logger = logger;
     }
 
     public async Task<int> RunAsync(string[] args)
@@ -33,17 +39,17 @@ public class CliRunner
         }
         catch (UserInputException exception)
         {
-            Console.Error.WriteLine($"Ошибка ввода, {exception.Message}");
+            _logger.LogError($"Ошибка ввода, {exception.Message}");
             return 1;
         }
         catch (OperationFailedException exception)
         {
-            Console.Error.WriteLine($"Ошибка приложения, {exception.Message}");
+            _logger.LogError($"Ошибка приложения, {exception.Message}");
             return 2;
         }
         catch (Exception exception)
         {
-            Console.Error.WriteLine($"Непредвиденная ошибка, {exception}");
+            _logger.LogError($"Непредвиденная ошибка, {exception}");
             return 3;
         }
     }
