@@ -28,7 +28,8 @@ public class BenchmarkCommand : CommandFactory<Command>
         var threadsText = result.GetValue<string>("--threads");
 
         if (!threadsText.TryParseThreadCounts(out var threadCounts))
-            throw new UserInputException("--threads: ожидается формат 1,2,3,4...");
+            throw new UserInputException(
+                "Параметр --threads должен содержать целые числа через запятую, например 1,2,4,8.");
 
         var request = await _resolver.ResolveBenchmarkAsync(
             result.GetValue<string?>("--config"),

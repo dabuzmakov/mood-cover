@@ -98,7 +98,7 @@ public class SettingsResolver
             if (!_presets.TryGet(layer.Preset, out var preset))
             {
                 throw new UserInputException(
-                    $"preset: неизвестный пресет {layer.Preset}.");
+                    $"Неизвестный пресет {layer.Preset}.");
             }
 
             current = current.Apply(preset.ToSettings());

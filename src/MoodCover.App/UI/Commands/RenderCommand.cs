@@ -1,6 +1,7 @@
 ﻿using MoodCover.App.App;
 using MoodCover.App.Extensions;
 using System.CommandLine;
+using System.Globalization;
 
 namespace MoodCover.App.UI.Commands;
 
@@ -59,7 +60,22 @@ public class RenderCommand : CommandFactory<RootCommand>
         new Option<double?>("--gamma")
         {
             Description = "Гамма-коррекция",
-            Recursive = true
+            Recursive = true,
+            CustomParser = result =>
+            {
+                if (result.Tokens.Count == 1 &&
+                    double.TryParse(
+                        result.Tokens[0].Value,
+                        NumberStyles.Float,
+                        CultureInfo.InvariantCulture,
+                        out var gamma))
+                {
+                    return gamma;
+                }
+
+                result.AddError("Укажите число с точкой в качестве десятичного разделителя.");
+                return null;
+            }
         },
         new Option<int?>("--iterations")
         {

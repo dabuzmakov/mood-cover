@@ -25,7 +25,7 @@ public class SettingsValidator
     {
         if (batchCount is not null && batchCount.Value < 1)
             throw new UserInputException(
-                "batch: количество изображений batch генерации должно быть положительно.");
+                "Количество изображений в серии должно быть больше нуля.");
 
         ValidateCommonSettings(settings);
         ValidatePositive(settings.Threads, "threads");
@@ -43,7 +43,7 @@ public class SettingsValidator
 
         if (threadCounts.Count == 0)
             throw new UserInputException(
-                "threads: список должен содержать хотя бы одно значение.");
+                "Для бенчмарка укажите хотя бы одно количество потоков.");
 
         foreach (var count in threadCounts)
             ValidatePositive(count, "threads");
@@ -63,14 +63,14 @@ public class SettingsValidator
             !_presets.TryGet(settings.Preset, out _))
         {
             throw new UserInputException(
-                $"preset: неизвестный пресет {settings.Preset}.");
+                $"Неизвестный пресет {settings.Preset}.");
         }
 
         if (string.IsNullOrWhiteSpace(settings.Palette) ||
             !_palettes.TryGet(settings.Palette, out _))
         {
             throw new UserInputException(
-                $"palette: неизвестная палитра {settings.Palette}.");
+                $"Неизвестная палитра {settings.Palette}.");
         }
 
         ValidateGamma(settings.Gamma);
@@ -84,34 +84,32 @@ public class SettingsValidator
             value <= 0)
         {
             throw new UserInputException(
-                "gamma: значение должно быть конечным числом больше нуля.");
+                "Параметр gamma должен быть конечным числом больше нуля.");
         }
     }
 
     private void ValidateFunctions(RenderSettings settings)
     {
         if (settings.Functions is null || settings.Functions.Count == 0)
-            throw new UserInputException(
-                "functions: список трансформаций не должен быть пустым.");
-
+            throw new UserInputException("Укажите хотя бы одну трансформацию.");
         var totalWeight = 0.0;
 
         foreach (var function in settings.Functions)
         {
             if (function is null || string.IsNullOrWhiteSpace(function.Name))
                 throw new UserInputException(
-                    "functions: имя трансформации не должно быть пустым.");
+                    "Имя трансформации не должно быть пустым.");
 
             if (!_variations.TryGet(function.Name, out _))
             {
                 throw new UserInputException(
-                    $"functions: неизвестная трансформация {function.Name} .");
+                    $"Неизвестная трансформация {function.Name}.");
             }
 
             if (!double.IsFinite(function.Weight) || function.Weight < 0)
             {
                 throw new UserInputException(
-                    $"functions: вес {function.Name} должен быть " +
+                    $"Вес трансформации {function.Name} должен быть " +
                     "конечным неотрицательным числом.");
             }
 
@@ -120,11 +118,11 @@ public class SettingsValidator
 
         if (!double.IsFinite(totalWeight))
             throw new UserInputException(
-                "functions: сумма весов слишком велика.");
+                "Сумма весов трансформаций слишком велика.");
 
         if (totalWeight <= 0)
             throw new UserInputException(
-                "functions: хотя бы один вес должен быть больше нуля.");
+                "Хотя бы одна трансформация должна иметь вес больше нуля.");
     }
 
     private static void ValidateAffineParams(RenderSettings settings)
@@ -132,7 +130,7 @@ public class SettingsValidator
         if (settings.AffineParams is null || settings.AffineParams.Count == 0)
         {
             throw new UserInputException(
-                "affineParams: список преобразований не должен быть пустым.");
+                "Укажите хотя бы один набор аффинных коэффициентов.");
         }
 
         foreach (var affine in settings.AffineParams)
@@ -145,7 +143,7 @@ public class SettingsValidator
                 !double.IsFinite(affine.F))
             {
                 throw new UserInputException(
-                    "affineParams: все коэффициенты должны быть конечными числами.");
+                    "Все аффинные коэффициенты должны быть конечными числами.");
             }
         }
     }
@@ -154,14 +152,14 @@ public class SettingsValidator
     {
         if (value is not > 0)
             throw new UserInputException(
-                $"{name}: значение должно быть больше нуля.");
+                $"Параметр {name} должен быть больше нуля.");
     }
 
     private static void ValidateOutputPath(
         string? path, string expectedExtension)
     {
         if (string.IsNullOrWhiteSpace(path))
-            throw new UserInputException("output: путь не задан.");
+            throw new UserInputException("Укажите путь к выходному файлу.");
 
         string fullPath;
 
@@ -175,13 +173,13 @@ public class SettingsValidator
             PathTooLongException)
         {
             throw new UserInputException(
-                "output: некорректный путь.", exception);
+                $"Некорректный путь к выходному файлу {path}.", exception);
         }
 
         if (string.IsNullOrWhiteSpace(
                 Path.GetFileNameWithoutExtension(fullPath)))
         {
-            throw new UserInputException("output: имя файла не задано.");
+            throw new UserInputException("Укажите имя выходного файла.");
         }
 
         if (!string.Equals(
@@ -190,7 +188,7 @@ public class SettingsValidator
                 StringComparison.OrdinalIgnoreCase))
         {
             throw new UserInputException(
-                $"output: ожидается расширение {expectedExtension}.");
+                $"Выходной файл должен иметь расширение {expectedExtension}.");
         }
     }
 }

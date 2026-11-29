@@ -39,17 +39,17 @@ public class CliRunner
         }
         catch (UserInputException exception)
         {
-            _logger.LogError($"Ошибка ввода, {exception.Message}");
+            _logger.LogError($"Ошибка ввода: {exception.Message}");
             return 1;
         }
         catch (OperationFailedException exception)
         {
-            _logger.LogError($"Ошибка приложения, {exception.Message}");
+            _logger.LogError($"Ошибка: {exception.Message}");
             return 2;
         }
         catch (Exception exception)
         {
-            _logger.LogError($"Непредвиденная ошибка, {exception}");
+            _logger.LogError($"Непредвиденная ошибка: {exception}");
             return 3;
         }
     }

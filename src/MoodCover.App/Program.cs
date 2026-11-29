@@ -22,8 +22,6 @@ public class Program
 
         var services = new ServiceCollection();
 
-        services.AddSingleton<ILogger, ConsoleLogger>();
-
         //Вариации
         services.AddSingleton<IVariation, LinearVariation>();
         services.AddSingleton<IVariation, SinusoidalVariation>();
@@ -406,6 +404,8 @@ public class Program
         services.AddSingleton(sp => new NamedRegistry<RenderPreset>(
             sp.GetServices<RenderPreset>(),
             preset => preset.Name));
+
+        services.AddSingleton<ILogger, ConsoleLogger>();
 
         services.AddSingleton<FractalFlameRenderer>();
         services.AddSingleton<PngImageSaver>();

@@ -12,13 +12,15 @@ public static class ParseResultExtensions
                 .TryParseFunctions(out var functions))
         {
             throw new UserInputException(
-                "--functions: ожидается формат swirl:1.0,linear:0.5...");
+                "Параметр --functions должен иметь формат swirl:1.0,linear:0.5.");
         }
 
         if (!result.GetValue<string?>("--affine-params")
                 .TryParseAffine(out var affines))
         {
-            throw new UserInputException("--affine-params: ожидается формат a,b,c,d,e,f;a,b...");
+            throw new UserInputException(
+                "Параметр --affine-params должен содержать наборы из шести чисел, " +
+                "например 0.5,0,0,0,0.5,0. Разделяйте наборы точкой с запятой.");
         }
 
         return new RenderSettings

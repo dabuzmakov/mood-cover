@@ -13,7 +13,7 @@ public class JsonSettingsReader
     public async Task<RenderSettings> ReadAsync(string? path)
     {
         if (string.IsNullOrWhiteSpace(path))
-            throw new UserInputException("--config: путь к файлу конфигурации не задан.");
+            throw new UserInputException("Укажите путь к файлу конфигурации --config.");
 
         string fullPath;
 
@@ -27,7 +27,7 @@ public class JsonSettingsReader
             PathTooLongException)
         {
             throw new UserInputException(
-                $"--config: некорректный путь {path}.", exception);
+                $"Некорректный путь к файлу конфигурации {path}.", exception);
         }
 
         try
@@ -38,7 +38,7 @@ public class JsonSettingsReader
                 stream,
                 JsonOptions)
                 ?? throw new UserInputException(
-                    $"Файл конфигурации {fullPath} должен содержать JSON-объект");
+                    $"Файл конфигурации {fullPath} должен содержать JSON-объект.");
         }
         catch (JsonException exception)
         {
@@ -66,12 +66,14 @@ public class JsonSettingsReader
         catch (UnauthorizedAccessException exception)
         {
             throw new OperationFailedException(
-                $"Нет доступа к файлу конфигурации {fullPath}.", exception);
+                $"Нет доступа к файлу конфигурации {fullPath}. " +
+                "Проверьте права доступа и убедитесь, что путь указывает на файл.", exception);
         }
         catch (IOException exception)
         {
             throw new OperationFailedException(
-                $"Не удалось прочитать файл конфигурации {fullPath}.", exception);
+                $"Не удалось прочитать файл конфигурации {fullPath}. " +
+                "Проверьте путь к файлу и убедитесь, что он доступен для чтения и не занят другим процессом.", exception);
         }
     }
 }

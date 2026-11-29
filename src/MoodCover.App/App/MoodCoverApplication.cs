@@ -53,7 +53,7 @@ public class MoodCoverApplication
             catch (OperationFailedException exception)
             {
                 throw new OperationFailedException(
-                    $"Серия прервана, сохранено {i} из {request.BatchCount} изображений. {exception.Message}",
+                    $"Генерация прервана, сохраненено {i} из {request.BatchCount} изображений. {exception.Message}",
                     exception);
             }
         }
@@ -64,13 +64,20 @@ public class MoodCoverApplication
     public async Task BenchmarkAsync(BenchmarkRequest request)
     {
         _logger.LogInfo(
-            $"Запуск бенчмарка. Количество потоков: {string.Join(", ", request.Options.ThreadCounts)}.");
+            $"Запуск бенчмарка. Потоки: {string.Join(", ", request.Options.ThreadCounts)}.");
 
         var result = await _benchmark.MeasureAsync(request.Options);
 
-        await _reportBuilder.SaveAsync(result, request.Path);
+        try
+        {
+            await _reportBuilder.SaveAsync(result, request.Path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            throw CreateSaveException("отчёт", request.Path, exception);
+        }
 
-        _logger.LogInfo($"Отчёт сохранён: {request.Path}");
+        _logger.LogInfo($"Отчёт сохранён: {request.Path}.");
     }
 
     private async Task RenderInnerAsync(RenderRequest request, int imageNumber = 1)
@@ -81,18 +88,27 @@ public class MoodCoverApplication
         {
             await _imageSaver.SaveAsync(buffer, request.Path, request.Options.Gamma);
         }
-        catch (Exception exception) when
-            (exception is DirectoryNotFoundException
-            or UnauthorizedAccessException
-            or IOException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw new OperationFailedException($"Не удалось сохранить изображение, {exception.Message}");
-        }
-        catch (ArgumentException exception)
-        {
-            throw new UserInputException(exception.Message);
+            throw CreateSaveException("изображение", request.Path, exception);
         }
 
-        _logger.LogInfo($"Изображение сохранено: {request.Path}");
+        _logger.LogInfo(request.BatchCount == 1
+            ? $"Изображение сохранено: {request.Path}."
+            : $"Изображение {imageNumber}/{request.BatchCount} сохранено: {request.Path}.");
+    }
+
+    private static OperationFailedException CreateSaveException(
+        string item, string path, Exception exception)
+    {
+        var reason = exception switch
+        {
+            DirectoryNotFoundException => "Каталог не найден.",
+            UnauthorizedAccessException =>
+                "Нет доступа к файлу. Проверьте права доступа и убедитесь, что путь не указывает на каталог.",
+            _ => "Ошибка записи. Проверьте имя файла, не занят ли он другим процессом и достаточно ли места на диске."
+        };
+
+        return new OperationFailedException($"Не удалось сохранить {item} {path}. {reason}", exception);
     }
 }
