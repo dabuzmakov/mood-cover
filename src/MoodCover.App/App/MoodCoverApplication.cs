@@ -61,11 +61,16 @@ public class MoodCoverApplication
         {
             await _imageSaver.SaveAsync(buffer, request.Path, request.Options.Gamma);
         }
-        catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when
+            (exception is DirectoryNotFoundException
+            or UnauthorizedAccessException
+            or IOException)
         {
-            throw new OperationFailedException(
-                $"Не удалось сохранить изображение {request.Path}.", exception);
+            throw new OperationFailedException($"Не удалось сохранить изображение, {exception.Message}");
+        }
+        catch (ArgumentException exception)
+        {
+            throw new UserInputException(exception.Message);
         }
     }
 }
