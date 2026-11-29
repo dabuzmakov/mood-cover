@@ -18,7 +18,9 @@ public abstract class CommandFactory<TCommand>
         var command = CreateCommand();
 
         foreach (var option in CreateOptions())
+        {
             command.Options.Add(option);
+        }
 
         command.SetAction(ExecuteAsync);
 

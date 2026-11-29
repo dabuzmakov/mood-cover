@@ -13,7 +13,9 @@ public class JsonSettingsReader
     public async Task<RenderSettings> ReadAsync(string? path)
     {
         if (string.IsNullOrWhiteSpace(path))
+        {
             throw new UserInputException("Укажите путь к файлу конфигурации --config.");
+        }
 
         string fullPath;
 

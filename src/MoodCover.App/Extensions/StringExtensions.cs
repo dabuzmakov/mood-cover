@@ -11,10 +11,14 @@ public static class StringExtensions
         result = null;
 
         if (text is null)
+        {
             return true;
+        }
 
         if (string.IsNullOrWhiteSpace(text))
+        {
             return false;
+        }
 
         var functions = new List<FunctionSettings>();
 
@@ -45,10 +49,14 @@ public static class StringExtensions
         result = null;
 
         if (text is null)
+        {
             return true;
+        }
 
         if (string.IsNullOrWhiteSpace(text))
+        {
             return false;
+        }
 
         var affines = new List<AffineParameters>();
 
@@ -57,7 +65,9 @@ public static class StringExtensions
             var parts = item.Split(',', StringSplitOptions.TrimEntries);
 
             if (parts.Length != 6)
+            {
                 return false;
+            }
 
             var values = new double[6];
 
@@ -87,7 +97,9 @@ public static class StringExtensions
         result = null;
 
         if (string.IsNullOrWhiteSpace(text))
+        {
             return false;
+        }
 
         var counts = new List<int>();
 

@@ -24,8 +24,10 @@ public class SettingsValidator
     public void ValidateRenderSettings(RenderSettings settings, int? batchCount)
     {
         if (batchCount is not null && batchCount.Value < 1)
+        {
             throw new UserInputException(
                 "Количество изображений в серии должно быть больше нуля.");
+        }
 
         ValidateCommonSettings(settings);
         ValidatePositive(settings.Threads, "threads");
@@ -42,11 +44,15 @@ public class SettingsValidator
         ArgumentNullException.ThrowIfNull(threadCounts);
 
         if (threadCounts.Count == 0)
+        {
             throw new UserInputException(
                 "Для бенчмарка укажите хотя бы одно количество потоков.");
+        }
 
         foreach (var count in threadCounts)
+        {
             ValidatePositive(count, "threads");
+        }
 
         ValidateOutputPath(reportPath, ".md");
     }
@@ -91,14 +97,19 @@ public class SettingsValidator
     private void ValidateFunctions(RenderSettings settings)
     {
         if (settings.Functions is null || settings.Functions.Count == 0)
+        {
             throw new UserInputException("Укажите хотя бы одну трансформацию.");
+        }
+
         var totalWeight = 0.0;
 
         foreach (var function in settings.Functions)
         {
             if (function is null || string.IsNullOrWhiteSpace(function.Name))
+            {
                 throw new UserInputException(
                     "Имя трансформации не должно быть пустым.");
+            }
 
             if (!_variations.TryGet(function.Name, out _))
             {
@@ -117,12 +128,16 @@ public class SettingsValidator
         }
 
         if (!double.IsFinite(totalWeight))
+        {
             throw new UserInputException(
                 "Сумма весов трансформаций слишком велика.");
+        }
 
         if (totalWeight <= 0)
+        {
             throw new UserInputException(
                 "Хотя бы одна трансформация должна иметь вес больше нуля.");
+        }
     }
 
     private static void ValidateAffineParams(RenderSettings settings)
@@ -151,15 +166,19 @@ public class SettingsValidator
     private static void ValidatePositive(int? value, string name)
     {
         if (value is not > 0)
+        {
             throw new UserInputException(
                 $"Параметр {name} должен быть больше нуля.");
+        }
     }
 
     private static void ValidateOutputPath(
         string? path, string expectedExtension)
     {
         if (string.IsNullOrWhiteSpace(path))
+        {
             throw new UserInputException("Укажите путь к выходному файлу.");
+        }
 
         string fullPath;
 
