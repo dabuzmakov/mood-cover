@@ -34,7 +34,7 @@ public class RendererTest : IClassFixture<TestServiceProvider>
             ],
             Palette: provider.Palettes.Get("warm"),
             Gamma: 1,
-            Iterations: 1025,
+            Iterations: 10025,
             Threads: 1,
             Height: 64,
             Width: 64,
