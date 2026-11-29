@@ -1,7 +1,7 @@
 ﻿using MoodCover.App.UI.Commands;
-using MoodCover.App.App.Exceptions;
 using MoodCover.App.Logging;
 using System.CommandLine;
+using MoodCover.App.Exceptions;
 
 namespace MoodCover.App.CLI;
 

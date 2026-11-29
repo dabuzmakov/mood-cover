@@ -1,4 +1,4 @@
-﻿using MoodCover.App.App.Exceptions;
+﻿using MoodCover.App.Exceptions;
 using MoodCover.App.Logging;
 using MoodCover.Benchmark;
 using MoodCover.Core.Fractal_Flame;

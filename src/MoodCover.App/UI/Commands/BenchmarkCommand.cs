@@ -1,5 +1,5 @@
 ﻿using MoodCover.App.App;
-using MoodCover.App.App.Exceptions;
+using MoodCover.App.Exceptions;
 using MoodCover.App.Extensions;
 using System.CommandLine;
 

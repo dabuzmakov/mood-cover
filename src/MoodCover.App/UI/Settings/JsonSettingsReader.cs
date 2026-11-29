@@ -1,5 +1,5 @@
 ﻿using System.Text.Json;
-using MoodCover.App.App.Exceptions;
+using MoodCover.App.Exceptions;
 
 namespace MoodCover.App.UI.Settings;
 

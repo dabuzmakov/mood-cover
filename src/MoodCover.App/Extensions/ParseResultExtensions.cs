@@ -1,4 +1,4 @@
-﻿using MoodCover.App.App.Exceptions;
+﻿using MoodCover.App.Exceptions;
 using MoodCover.App.UI;
 using System.CommandLine;
 
