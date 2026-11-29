@@ -1,4 +1,4 @@
-﻿namespace MoodCover.App.App.Exceptions;
+﻿namespace MoodCover.App.Exceptions;
 
 public class UserInputException : Exception
 {
