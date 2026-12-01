@@ -49,7 +49,7 @@ public class HtmlReportBuilder : IReportBuilder
                         <li>Потоки: {{measurement.ThreadCount}}</li>
                         <li>Время: {{measurement.Elapsed.TotalMilliseconds:F3}} мс</li>
                         <li>Ускорение относительно одного потока: {{measurement.Speedup:F2}}x</li>
-                        <li>Путь к изображению: {{imageLink}}</li>
+                        <li>Путь к изображению: {{WebUtility.HtmlEncode(imagePath)}}</li>
                     </ul>
                     <img src="{{imageLink}}" alt="Результат запуска {{i + 1}}">
                 </section>
