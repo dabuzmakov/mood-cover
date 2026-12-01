@@ -8,6 +8,7 @@ public record FractalFlameOptions(
     IReadOnlyList<AffineParameters> AffineParams,
     IPalette Palette,
     int Iterations,
+    double Gamma,
     int Threads,
     int Height,
     int Width,

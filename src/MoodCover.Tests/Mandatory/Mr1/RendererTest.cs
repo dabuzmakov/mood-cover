@@ -1,7 +1,7 @@
 using FluentAssertions;
-using MoodCover.App;
 using MoodCover.Core.Fractal_Flame;
 using MoodCover.Core.Options;
+using MoodCover.Tests.Support;
 
 namespace MoodCover.Tests.Mandatory.Mr1;
 
@@ -12,27 +12,34 @@ namespace MoodCover.Tests.Mandatory.Mr1;
 /// Вызывают классы рендерера напрямую (в памяти), без запуска приложения.
 /// Проверки создания PNG-файла лежат в <c>MoodCover.IntegrationTests.Mandatory.Mr1.CliRenderTest</c>.
 /// </summary>
-public class RendererTest
+public class RendererTest : IClassFixture<TestServiceProvider>
 {
-    private static readonly AppComposer _app = new AppComposer();
+    private readonly TestServiceProvider _serviceProvider;
+    private readonly FractalFlameOptions _testOptions;
 
-    private static readonly FractalFlameOptions _testOptions = new(
-        VariationSelectonRules:
-        [
-            (_app.Variations.Get("linear"), 1.0),
-            (_app.Variations.Get("sinusoidal"), 1.0)
-        ],
-        AffineParams:
-        [
-            new(0.5, 0, -0.6, 0, 0.5, -0.25),
-            new(0.5, 0,  0.6, 0, 0.5,  0.25)
-        ],
-        Palette: _app.Palettes.Get("warm"),
-        Iterations: 1025,
-        Threads: 1,
-        Height: 40,
-        Width: 64,
-        Seed: 1);
+    public RendererTest(TestServiceProvider provider)
+    {
+        _serviceProvider = provider;
+
+        _testOptions = new FractalFlameOptions(
+            VariationSelectonRules:
+            [
+                (provider.Variations.Get("linear"), 1.0),
+                (provider.Variations.Get("sinusoidal"), 1.0)
+            ],
+            AffineParams:
+            [
+                new(0.5, 0, -0.6, 0, 0.5, -0.25),
+                new(0.5, 0, 0.6, 0, 0.5, 0.25)
+            ],
+            Palette: provider.Palettes.Get("warm"),
+            Gamma: 1,
+            Iterations: 10025,
+            Threads: 1,
+            Height: 64,
+            Width: 64,
+            Seed: 1);
+    }
 
     [Theory(DisplayName = "Аффинное преобразование считается по формуле на известных числах")]
     [InlineData(2.0, -3.0, 5.0, -4.0, 6.0, -7.0, 3.0, -2.0, 17.0, -31.0)]
@@ -65,7 +72,7 @@ public class RendererTest
         string variationName, double x, double y,
         double expectedX, double expectedY)
     {
-        var variation = _app.Variations.Get(variationName);
+        var variation = _serviceProvider.Variations.Get(variationName);
         var result = variation.Apply(x, y);
 
         result.X.Should().BeApproximately(expectedX, 1e-12);
