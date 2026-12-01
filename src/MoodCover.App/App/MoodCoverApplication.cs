@@ -77,7 +77,7 @@ public class MoodCoverApplication
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw CreateSaveException("изображения бенчмарка", request.Path, exception);
+            throw CreateSaveException("изображения бенчмарка для отчёта", request.Path, exception);
         }
 
         try

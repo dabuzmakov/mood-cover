@@ -17,7 +17,6 @@ public record BenchmarkOptions(
                 RenderOptions.Height,
                 RenderOptions.Iterations,
                 RenderOptions.Seed,
-                RenderOptions.Threads,
                 RenderOptions.Gamma,
                 Palette = RenderOptions.Palette.Name,
                 Functions = RenderOptions.VariationSelectonRules.Select(rule => new

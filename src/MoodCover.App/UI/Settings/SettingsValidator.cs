@@ -215,6 +215,12 @@ public class SettingsValidator
                 $"Некорректный путь к выходному файлу {path}.", exception);
         }
 
+        if (Directory.Exists(fullPath))
+        {
+            throw new UserInputException(
+                $"Путь {path} указывает на каталог. Укажите путь к выходному файлу.");
+        }
+
         if (string.IsNullOrWhiteSpace(
                 Path.GetFileNameWithoutExtension(fullPath)))
         {

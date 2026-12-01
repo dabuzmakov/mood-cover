@@ -9,7 +9,6 @@ public class MarkdownReportBuilder : IReportBuilder
     public async Task SaveAsync(BenchmarkResult result, string reportPath)
     {
         var fullPath = Path.GetFullPath(reportPath);
-        var reportDirectory = Path.GetDirectoryName(fullPath)!;
 
         var report = new StringBuilder();
         report.AppendLine("# MoodCover: отчёт сравнения производительности");
@@ -26,15 +25,15 @@ public class MarkdownReportBuilder : IReportBuilder
         for (var i = 0; i < result.Measurements.Count; i++)
         {
             var measurement = result.Measurements[i];
-            var imageLink = Path.GetRelativePath(reportDirectory, measurement.ImagePath)
-                .Replace('\\', '/');
+            var imagePath = Path.GetFullPath(measurement.ImagePath);
+            var imageLink = new Uri(imagePath).AbsoluteUri;
 
             report.AppendLine($"### Запуск {i + 1}");
             report.AppendLine();
             report.AppendLine($"- Потоки: {measurement.ThreadCount}");
             report.AppendLine($"- Время: {measurement.Elapsed.TotalMilliseconds:F3} мс");
             report.AppendLine($"- Ускорение относительно одного потока: {measurement.Speedup:F2}x");
-            report.AppendLine($"- Изображение: [PNG](<{imageLink}>)");
+            report.AppendLine($"- Путь к изображению: {imagePath}");
             report.AppendLine();
             report.AppendLine($"![Результат запуска {i + 1}](<{imageLink}>)");
             report.AppendLine();

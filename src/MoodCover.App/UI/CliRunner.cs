@@ -30,7 +30,16 @@ public class CliRunner
 
             root.Subcommands.Add(benchmark);
 
-            return await root.Parse(args).InvokeAsync(
+            var parseResult = root.Parse(args);
+
+            if (parseResult.CommandResult.Command == benchmark && args[0] != benchmark.Name)
+            {
+                throw new UserInputException(
+                    "Подкоманда benchmark должна идти сразу после mood-cover. " +
+                    "Передавайте параметры после подкоманды.");
+            }
+
+            return await parseResult.InvokeAsync(
                 new InvocationConfiguration
                 {
                     EnableDefaultExceptionHandler = false,

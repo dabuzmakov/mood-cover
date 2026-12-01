@@ -10,7 +10,6 @@ public class HtmlReportBuilder : IReportBuilder
     public async Task SaveAsync(BenchmarkResult result, string reportPath)
     {
         var fullPath = Path.GetFullPath(reportPath);
-        var reportDirectory = Path.GetDirectoryName(fullPath)!;
         var report = new StringBuilder();
 
         report.AppendLine($$"""
@@ -24,6 +23,8 @@ public class HtmlReportBuilder : IReportBuilder
                     body { max-width: 900px; margin: 32px auto; padding: 0 20px; font-family: system-ui, sans-serif; line-height: 1.5; color: #242424; }
                     pre { padding: 16px; background: #f4f4f4; border-radius: 8px; overflow-x: auto; }
                     section { margin: 24px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+                    section h3 { margin: 0; }
+                    section ul { margin: 16px 0 0; }
                     img { display: block; max-width: 100%; height: auto; margin-top: 16px; }
                     a { color: #2459a6; overflow-wrap: anywhere; }
                 </style>
@@ -38,9 +39,8 @@ public class HtmlReportBuilder : IReportBuilder
         for (var i = 0; i < result.Measurements.Count; i++)
         {
             var measurement = result.Measurements[i];
-            var imagePath = Path.GetRelativePath(reportDirectory, measurement.ImagePath)
-                .Replace('\\', '/');
-            var imageLink = WebUtility.HtmlEncode(imagePath);
+            var imagePath = Path.GetFullPath(measurement.ImagePath);
+            var imageLink = WebUtility.HtmlEncode(new Uri(imagePath).AbsoluteUri);
 
             report.AppendLine($$"""
                 <section>
@@ -49,7 +49,7 @@ public class HtmlReportBuilder : IReportBuilder
                         <li>Потоки: {{measurement.ThreadCount}}</li>
                         <li>Время: {{measurement.Elapsed.TotalMilliseconds:F3}} мс</li>
                         <li>Ускорение относительно одного потока: {{measurement.Speedup:F2}}x</li>
-                        <li>Изображение: <a href="{{imageLink}}">{{imageLink}}</a></li>
+                        <li>Путь к изображению: {{imageLink}}</li>
                     </ul>
                     <img src="{{imageLink}}" alt="Результат запуска {{i + 1}}">
                 </section>
