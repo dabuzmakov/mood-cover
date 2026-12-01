@@ -9,7 +9,7 @@
 	<PackAsTool>true</PackAsTool>
 	<ToolCommandName>mood-cover</ToolCommandName>
 	<PackageId>dabuzmakov.MoodCover</PackageId>
-	<Version>0.2.0</Version>
+	<Version>0.2.1</Version>
 	<Authors>dabuzmakov</Authors>
 	<Description>Fractal flame PNG generator with multithreaded rendering.</Description>
   </PropertyGroup>
