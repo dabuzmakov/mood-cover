@@ -12,20 +12,20 @@ public class MoodCoverApplication
     private readonly FractalFlameRenderer _renderer;
     private readonly BenchmarkRunner _benchmark;
     private readonly PngImageSaver _imageSaver;
-    private readonly MarkdownReportBuilder _reportBuilder;
+    private readonly NamedRegistry<IReportBuilder> _reportBuilders;
     private readonly ILogger _logger;
 
     public MoodCoverApplication(
         FractalFlameRenderer renderer,
         BenchmarkRunner benchmark,
         PngImageSaver saver,
-        MarkdownReportBuilder reportBuilder,
+        NamedRegistry<IReportBuilder> reportBuilders,
         ILogger logger)
     {
         _renderer = renderer;
         _benchmark = benchmark;
         _imageSaver = saver;
-        _reportBuilder = reportBuilder;
+        _reportBuilders = reportBuilders;
         _logger = logger;
     }
 
@@ -64,14 +64,25 @@ public class MoodCoverApplication
 
     public async Task BenchmarkAsync(BenchmarkRequest request)
     {
+        var reportBuilder = _reportBuilders.Get(Path.GetExtension(request.Path));
+
         _logger.LogInfo(
             $"Запуск бенчмарка. Потоки: {string.Join(", ", request.Options.ThreadCounts)}.");
 
-        var result = await _benchmark.MeasureAllAsync(request.Options, request.Path);
+        BenchmarkResult result;
 
         try
         {
-            await _reportBuilder.SaveAsync(result, request.Path);
+            result = await _benchmark.MeasureAllAsync(request.Options, request.Path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            throw CreateSaveException("изображения бенчмарка", request.Path, exception);
+        }
+
+        try
+        {
+            await reportBuilder.SaveAsync(result, request.Path);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

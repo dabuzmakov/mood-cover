@@ -1,5 +1,6 @@
 ﻿using MoodCover.App.App;
 using MoodCover.App.Exceptions;
+using MoodCover.Benchmark.Reports;
 using MoodCover.Core.Fractal_Flame.Palettes;
 using MoodCover.Core.Fractal_Flame.Variations;
 
@@ -10,15 +11,19 @@ public class SettingsValidator
     private readonly NamedRegistry<IVariation> _variations;
     private readonly NamedRegistry<IPalette> _palettes;
     private readonly NamedRegistry<RenderPreset> _presets;
+    private readonly IReadOnlyList<string> _reportExtensions;
 
     public SettingsValidator(
         NamedRegistry<IVariation> variations,
         NamedRegistry<IPalette> palettes,
-        NamedRegistry<RenderPreset> presets)
+        NamedRegistry<RenderPreset> presets,
+        IEnumerable<IReportBuilder> reportBuilders)
     {
         _variations = variations;
         _palettes = palettes;
         _presets = presets;
+        _reportExtensions = reportBuilders
+            .Select(builder => builder.Extension).ToArray();
     }
 
     public void ValidateRenderSettings(RenderSettings settings, int? batchCount)
@@ -31,7 +36,12 @@ public class SettingsValidator
 
         ValidateCommonSettings(settings);
         ValidatePositive(settings.Threads, "threads");
-        ValidateOutputPath(settings.Output, ".png");
+        var imagePath = ValidateOutputPath(settings.Output);
+
+        if (!string.Equals(Path.GetExtension(imagePath), ".png", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new UserInputException("Выходной файл должен иметь расширение .png.");
+        }
     }
 
     public void ValidateBenchmarkSettings(
@@ -54,7 +64,18 @@ public class SettingsValidator
             ValidatePositive(count, "threads");
         }
 
-        ValidateOutputPath(reportPath, ".md");
+        var fullPath = ValidateOutputPath(reportPath);
+        var extension = Path.GetExtension(fullPath);
+
+        if (!_reportExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+        {
+            var reason = string.IsNullOrEmpty(extension)
+                ? "Укажите расширение файла отчёта."
+                : $"Неподдерживаемое расширение файла отчёта {extension}.";
+
+            throw new UserInputException(
+                $"{reason} Допустимые расширения: {string.Join(", ", _reportExtensions)}.");
+        }
     }
 
     private void ValidateCommonSettings(RenderSettings settings)
@@ -172,8 +193,7 @@ public class SettingsValidator
         }
     }
 
-    private static void ValidateOutputPath(
-        string? path, string expectedExtension)
+    private static string ValidateOutputPath(string? path)
     {
         if (string.IsNullOrWhiteSpace(path))
         {
@@ -201,13 +221,6 @@ public class SettingsValidator
             throw new UserInputException("Укажите имя выходного файла.");
         }
 
-        if (!string.Equals(
-                Path.GetExtension(fullPath),
-                expectedExtension,
-                StringComparison.OrdinalIgnoreCase))
-        {
-            throw new UserInputException(
-                $"Выходной файл должен иметь расширение {expectedExtension}.");
-        }
+        return fullPath;
     }
 }

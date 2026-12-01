@@ -53,7 +53,7 @@ public class BenchmarkCommand : CommandFactory<Command>
         new Option<string>("--output")
         {
             Required = true,
-            Description = "Путь к Markdown-отчёту"
+            Description = "Путь к отчёту (.md или .html); формат определяется расширением"
         }
     ];
 }

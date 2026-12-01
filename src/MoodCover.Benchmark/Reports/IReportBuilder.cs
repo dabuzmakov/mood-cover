@@ -2,5 +2,7 @@
 
 public interface IReportBuilder
 {
-    public Task SaveAsync(BenchmarkResult result, string reportPath);
+    string Extension { get; }
+
+    Task SaveAsync(BenchmarkResult result, string reportPath);
 }

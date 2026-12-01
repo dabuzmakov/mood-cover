@@ -28,7 +28,11 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<PngImageSaver>();
 
         services.AddSingleton<BenchmarkRunner>();
-        services.AddSingleton<MarkdownReportBuilder>();
+        services.AddSingleton<IReportBuilder, MarkdownReportBuilder>();
+        services.AddSingleton<IReportBuilder, HtmlReportBuilder>();
+        services.AddSingleton(sp => new NamedRegistry<IReportBuilder>(
+            sp.GetServices<IReportBuilder>(),
+            builder => builder.Extension));
 
         services.AddSingleton<MoodCoverApplication>();
 
