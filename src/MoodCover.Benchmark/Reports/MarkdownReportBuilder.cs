@@ -1,6 +1,6 @@
-﻿namespace MoodCover.Benchmark;
+﻿namespace MoodCover.Benchmark.Reports;
 
-public class MarkdownReportBuilder
+public class MarkdownReportBuilder : IReportBuilder
 {
     public async Task SaveAsync(BenchmarkResult result, string reportPath)
     {

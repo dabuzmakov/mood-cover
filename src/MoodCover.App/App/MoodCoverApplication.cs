@@ -1,6 +1,7 @@
 ﻿using MoodCover.App.Exceptions;
 using MoodCover.App.Logging;
 using MoodCover.Benchmark;
+using MoodCover.Benchmark.Reports;
 using MoodCover.Core.Fractal_Flame;
 using MoodCover.Core.Render;
 
@@ -66,7 +67,7 @@ public class MoodCoverApplication
         _logger.LogInfo(
             $"Запуск бенчмарка. Потоки: {string.Join(", ", request.Options.ThreadCounts)}.");
 
-        var result = await _benchmark.MeasureAsync(request.Options);
+        var result = await _benchmark.MeasureAllAsync(request.Options, request.Path);
 
         try
         {

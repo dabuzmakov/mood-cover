@@ -6,6 +6,7 @@ using MoodCover.App.UI;
 using MoodCover.App.UI.Commands;
 using MoodCover.App.UI.Settings;
 using MoodCover.Benchmark;
+using MoodCover.Benchmark.Reports;
 using MoodCover.Core.Fractal_Flame;
 using MoodCover.Core.Fractal_Flame.Variations;
 using MoodCover.Core.Render;
