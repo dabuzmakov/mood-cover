@@ -6,6 +6,7 @@ using MoodCover.App.UI;
 using MoodCover.App.UI.Commands;
 using MoodCover.App.UI.Settings;
 using MoodCover.Benchmark;
+using MoodCover.Benchmark.Reports;
 using MoodCover.Core.Fractal_Flame;
 using MoodCover.Core.Fractal_Flame.Variations;
 using MoodCover.Core.Render;
@@ -27,7 +28,11 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<PngImageSaver>();
 
         services.AddSingleton<BenchmarkRunner>();
-        services.AddSingleton<MarkdownReportBuilder>();
+        services.AddSingleton<IReportBuilder, MarkdownReportBuilder>();
+        services.AddSingleton<IReportBuilder, HtmlReportBuilder>();
+        services.AddSingleton(sp => new NamedRegistry<IReportBuilder>(
+            sp.GetServices<IReportBuilder>(),
+            builder => builder.Extension));
 
         services.AddSingleton<MoodCoverApplication>();
 

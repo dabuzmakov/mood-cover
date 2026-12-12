@@ -48,7 +48,7 @@ public static class PaletteRegistration
                 new Color(148, 0, 211)));
 
         services.AddSingleton<IPalette>(
-            new GradientPalette("agressive",
+            new GradientPalette("aggressive",
                 new Color(28, 0, 8),
                 new Color(110, 0, 20),
                 new Color(235, 15, 30),
